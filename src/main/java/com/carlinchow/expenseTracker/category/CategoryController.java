@@ -1,7 +1,11 @@
 package com.carlinchow.expenseTracker.category;
 
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.category.model.dto.CreateUpdateCategoryRequest;
+import com.carlinchow.expenseTracker.category.model.dto.CategoryResponse;
+import com.carlinchow.expenseTracker.user.UserEntity;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,22 +22,24 @@ public class CategoryController {
     }
 
     @GetMapping
-    public List<CategoryDto> getCategories(@AuthenticationPrincipal User user) {
-        return this.service.getCategories(user.getId());
+    public List<CategoryResponse> getCategories(@AuthenticationPrincipal UserEntity userEntity) {
+        return this.service.getCategoriesByUserId(userEntity.getId());
     }
 
     @PostMapping
-    public void postCategory(@RequestBody Category category, @AuthenticationPrincipal User user){
-        this.service.createCustomCategory(category, user);
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createCategory(@Valid @RequestBody CreateUpdateCategoryRequest createCategoryRequest, @AuthenticationPrincipal UserEntity userEntity){
+        this.service.createNewCategory(createCategoryRequest, userEntity);
     }
 
     @DeleteMapping(path = "/{id}")
-    public void deleteCategory(@PathVariable("id") Long categoryId, @AuthenticationPrincipal User user){
-        this.service.deleteCustomCategory(categoryId, user.getId());
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategory(@PathVariable("id") Long categoryId, @AuthenticationPrincipal UserEntity userEntity){
+        this.service.deleteCategory(categoryId, userEntity.getId());
     }
 
     @PutMapping(path = "/{id}")
-    public void updateCategory(@PathVariable("id") Long categoryId, @RequestParam String name, @AuthenticationPrincipal User user){
-        this.service.updateCustomCategory(categoryId, user.getId(), name);
+    public void updateCategory(@PathVariable("id") Long categoryId, @Valid @RequestBody CreateUpdateCategoryRequest updateCategoryRequest, @AuthenticationPrincipal UserEntity userEntity){
+        this.service.updateCategory(categoryId, updateCategoryRequest, userEntity.getId());
     }
 }

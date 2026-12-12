@@ -1,6 +1,6 @@
 package com.carlinchow.expenseTracker.transaction.Expense;
 
-import com.carlinchow.expenseTracker.category.Category;
+import com.carlinchow.expenseTracker.category.model.CategoryEntity;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,5 +22,5 @@ public class ExpenseRequestDto {
     private String description;
 
     @NotNull(message = "category field cannot be null")
-    private Category category;
+    private CategoryEntity category;
 }

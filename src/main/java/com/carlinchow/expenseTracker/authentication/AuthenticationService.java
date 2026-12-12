@@ -1,8 +1,7 @@
 package com.carlinchow.expenseTracker.authentication;
 
 import com.carlinchow.expenseTracker.authentication.jwt.JwtService;
-import com.carlinchow.expenseTracker.user.enums.Role;
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import com.carlinchow.expenseTracker.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,16 +22,16 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
 
     public AuthenticationResponse register(RegisterRequest request) {
-        Optional<User> optUser = this.repository.findByEmail(request.getEmail());
+        Optional<UserEntity> optUser = this.repository.findByEmail(request.getEmail());
         if(optUser.isPresent()){
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "A user with email: " + request.getEmail() + " already exists, please pick another email");
         }
-        var user = User.builder()
+        var user = UserEntity.builder()
                 .email(request.getEmail())
                 .password(this.passwordEncoder.encode(request.getPassword()))
-                .role(Role.USER)
+                .role(UserEntity.Role.USER)
                 .build();
         this.repository.save(user);
         var jwtToken = jwtService.generateToken(user);

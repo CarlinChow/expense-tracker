@@ -1,6 +1,6 @@
 package com.carlinchow.expenseTracker.transaction;
 
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -26,7 +26,7 @@ public class Transaction {
 
     private String description;
 
-    private @ManyToOne @JoinColumn(name="user_id") User user;
+    private @ManyToOne @JoinColumn(name="user_id") UserEntity userEntity;
 
     @Column(name = "transaction_type", insertable = false, updatable = false)
     @Setter(AccessLevel.NONE)
