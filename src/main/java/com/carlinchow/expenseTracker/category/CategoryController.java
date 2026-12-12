@@ -3,6 +3,7 @@ package com.carlinchow.expenseTracker.category;
 import com.carlinchow.expenseTracker.category.model.dto.CreateUpdateCategoryRequest;
 import com.carlinchow.expenseTracker.category.model.dto.CategoryResponse;
 import com.carlinchow.expenseTracker.user.User;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,7 +28,7 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void createCategory(@RequestBody CreateUpdateCategoryRequest createCategoryRequest, @AuthenticationPrincipal User user){
+    public void createCategory(@Valid @RequestBody CreateUpdateCategoryRequest createCategoryRequest, @AuthenticationPrincipal User user){
         this.service.createNewCategory(createCategoryRequest, user);
     }
 
@@ -38,7 +39,7 @@ public class CategoryController {
     }
 
     @PutMapping(path = "/{id}")
-    public void updateCategory(@PathVariable("id") Long categoryId, @RequestBody CreateUpdateCategoryRequest updateCategoryRequest, @AuthenticationPrincipal User user){
+    public void updateCategory(@PathVariable("id") Long categoryId, @Valid @RequestBody CreateUpdateCategoryRequest updateCategoryRequest, @AuthenticationPrincipal User user){
         this.service.updateCategory(categoryId, updateCategoryRequest, user.getId());
     }
 }
