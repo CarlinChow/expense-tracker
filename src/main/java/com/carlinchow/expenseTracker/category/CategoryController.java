@@ -1,7 +1,10 @@
 package com.carlinchow.expenseTracker.category;
 
+import com.carlinchow.expenseTracker.category.model.dto.CreateUpdateCategoryRequest;
+import com.carlinchow.expenseTracker.category.model.dto.CategoryResponse;
 import com.carlinchow.expenseTracker.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,22 +21,24 @@ public class CategoryController {
     }
 
     @GetMapping
-    public List<CategoryDto> getCategories(@AuthenticationPrincipal User user) {
-        return this.service.getCategories(user.getId());
+    public List<CategoryResponse> getCategories(@AuthenticationPrincipal User user) {
+        return this.service.getCategoriesByUserId(user.getId());
     }
 
     @PostMapping
-    public void postCategory(@RequestBody Category category, @AuthenticationPrincipal User user){
-        this.service.createCustomCategory(category, user);
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createCategory(@RequestBody CreateUpdateCategoryRequest createCategoryRequest, @AuthenticationPrincipal User user){
+        this.service.createNewCategory(createCategoryRequest, user);
     }
 
     @DeleteMapping(path = "/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(@PathVariable("id") Long categoryId, @AuthenticationPrincipal User user){
-        this.service.deleteCustomCategory(categoryId, user.getId());
+        this.service.deleteCategory(categoryId, user.getId());
     }
 
     @PutMapping(path = "/{id}")
-    public void updateCategory(@PathVariable("id") Long categoryId, @RequestParam String name, @AuthenticationPrincipal User user){
-        this.service.updateCustomCategory(categoryId, user.getId(), name);
+    public void updateCategory(@PathVariable("id") Long categoryId, @RequestBody CreateUpdateCategoryRequest updateCategoryRequest, @AuthenticationPrincipal User user){
+        this.service.updateCategory(categoryId, updateCategoryRequest, user.getId());
     }
 }

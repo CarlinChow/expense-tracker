@@ -1,6 +1,6 @@
 package com.carlinchow.expenseTracker.transaction;
 
-import com.carlinchow.expenseTracker.category.Category;
+import com.carlinchow.expenseTracker.category.model.CategoryEntity;
 import com.carlinchow.expenseTracker.transaction.Expense.Expense;
 import com.carlinchow.expenseTracker.transaction.Expense.ExpenseRepository;
 import com.carlinchow.expenseTracker.transaction.Expense.ExpenseRequestDto;
@@ -94,7 +94,7 @@ public class TransactionService {
         }
     }
 
-    public void updateExpense(Long id, LocalDate date, Float amount, String description, Category category, User user) {
+    public void updateExpense(Long id, LocalDate date, Float amount, String description, CategoryEntity category, User user) {
         Optional<Expense> optExpense = this.expenseRepository.findById(id);
         if(optExpense.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction with id: " + id + " does not exist");

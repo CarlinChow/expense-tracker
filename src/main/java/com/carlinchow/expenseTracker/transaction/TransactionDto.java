@@ -1,6 +1,6 @@
 package com.carlinchow.expenseTracker.transaction;
 
-import com.carlinchow.expenseTracker.category.CategoryDto;
+import com.carlinchow.expenseTracker.category.model.dto.CategoryResponse;
 import com.carlinchow.expenseTracker.user.UserDto;
 
 import java.time.LocalDate;
@@ -12,5 +12,5 @@ public interface TransactionDto {
     String getDescription();
     UserDto getUser();
     String getTransactionType();
-    CategoryDto getCategory();
+    CategoryResponse getCategory();
 }
