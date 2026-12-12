@@ -4,7 +4,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -20,27 +19,19 @@ public class UserService {
         this.repository = repository;
     }
 
-    public List<User> getUsers(){
+    public List<UserEntity> getUsers(){
         return this.repository.findAll();
     }
 
-    public boolean userExists(Long id){
-        return(this.repository.findById(id).isPresent());
-    }
-
-    public Optional<User> findById(Long id) {
-        return this.repository.findById(id);
-    }
-
-    public Optional<User> findByEmail(String email){
+    public Optional<UserEntity> findByEmail(String email){
         return this.repository.findByEmail(email);
     }
 
-    public void addUser(User user){
-        if(this.repository.findByEmail(user.getEmail()).isPresent()){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A user with email: " + user.getEmail() + " already exists");
+    public void addUser(UserEntity userEntity){
+        if(this.repository.findByEmail(userEntity.getEmail()).isPresent()){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A user with email: " + userEntity.getEmail() + " already exists");
         }
-        this.repository.save(user);
+        this.repository.save(userEntity);
     }
 
     public void deleteUser(Long id) {

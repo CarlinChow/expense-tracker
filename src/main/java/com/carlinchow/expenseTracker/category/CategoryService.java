@@ -4,7 +4,7 @@ import com.carlinchow.expenseTracker.category.model.CategoryEntity;
 import com.carlinchow.expenseTracker.category.model.CategoryMapper;
 import com.carlinchow.expenseTracker.category.model.dto.CategoryResponse;
 import com.carlinchow.expenseTracker.category.model.dto.CreateUpdateCategoryRequest;
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,13 +32,13 @@ public class CategoryService {
         return mapper.toResponseList(repository.findAllByUserId(userId));
     }
 
-    public void createNewCategory(CreateUpdateCategoryRequest createRequest, User user) {
+    public void createNewCategory(CreateUpdateCategoryRequest createRequest, UserEntity userEntity) {
         String name = createRequest.name();
-        Optional<CategoryEntity> optCategory = this.repository.findByNameAndUser(name, user);
+        Optional<CategoryEntity> optCategory = this.repository.findByNameAndUser(name, userEntity);
         if(optCategory.isPresent()){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already have a category: " + name + " with the same name");
         }
-        CategoryEntity category = new CategoryEntity(name, user);
+        CategoryEntity category = new CategoryEntity(name, userEntity);
         this.repository.save(category);
     }
 

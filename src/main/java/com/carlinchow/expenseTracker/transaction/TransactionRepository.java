@@ -1,6 +1,6 @@
 package com.carlinchow.expenseTracker.transaction;
 
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -15,21 +15,21 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
                 t.date AS date,
                 t.amount AS amount,
                 t.description AS description,
-                t.user AS user,
+                t.userEntity AS userEntity,
                 t.transactionType AS transactionType,
                 t.category AS category
             FROM
                 Transaction t
                 INNER JOIN
-                t.user u
+                t.userEntity u
                 LEFT JOIN
                 t.category c
             WHERE
-                u.id = :#{#user.id}
+                u.id = :#{#userEntity.id}
             ORDER BY
                 t.date DESC
            """)
-    List<TransactionDto> findAllByUserOrderByDateDesc(User user);
+    List<TransactionDto> findAllByUserOrderByDateDesc(UserEntity userEntity);
 
     @Query("""
             SELECT
@@ -37,17 +37,17 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
                 t.date AS date,
                 t.amount AS amount,
                 t.description AS description,
-                t.user AS user,
+                t.userEntity AS userEntity,
                 t.transactionType AS transactionType,
                 t.category AS category
             FROM
                 Transaction t
                 INNER JOIN
-                t.user u
+                t.userEntity u
                 LEFT JOIN
                 t.category c
             WHERE
-                u.id = :#{#user.id}
+                u.id = :#{#userEntity.id}
                 AND
                 MONTH(t.date) = :month
                 AND
@@ -55,5 +55,5 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             ORDER BY
                 t.date Asc
            """)
-    List<TransactionDto> findAllByUserAndMonthAndYearOrderByDateAsc(int month, int year, User user);
+    List<TransactionDto> findAllByUserAndMonthAndYearOrderByDateAsc(int month, int year, UserEntity userEntity);
 }

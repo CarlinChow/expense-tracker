@@ -1,7 +1,7 @@
 package com.carlinchow.expenseTracker.authentication.jwt;
 
 
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import com.carlinchow.expenseTracker.user.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -50,9 +50,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if(userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null){ // user is not authenticated
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
             if(jwtService.isTokenValid(token, userDetails)){
-                User user = userService.findByEmail(userEmail).orElseThrow();
+                UserEntity userEntity = userService.findByEmail(userEmail).orElseThrow();
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        user,
+                        userEntity,
                         null,
                         userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

@@ -3,22 +3,15 @@ package com.carlinchow.expenseTracker.config;
 import com.carlinchow.expenseTracker.authentication.AuthenticationService;
 import com.carlinchow.expenseTracker.authentication.RegisterRequest;
 import com.carlinchow.expenseTracker.category.CategoryRepository;
-import com.carlinchow.expenseTracker.transaction.Expense.Expense;
 import com.carlinchow.expenseTracker.transaction.Expense.ExpenseRepository;
-import com.carlinchow.expenseTracker.transaction.Income.Income;
 import com.carlinchow.expenseTracker.transaction.Income.IncomeRepository;
-import com.carlinchow.expenseTracker.user.User;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import com.carlinchow.expenseTracker.user.UserRepository;
-import com.carlinchow.expenseTracker.user.enums.Role;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.time.LocalDate;
-import java.time.Month;
-import java.util.List;
 
 @Configuration
 public class EntityConfig {
@@ -33,10 +26,10 @@ public class EntityConfig {
         return args -> {
             PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
             // create users
-            var admin = User.builder()
+            var admin = UserEntity.builder()
                             .email("admin@gmail.com")
                             .password(passwordEncoder.encode("admin"))
-                            .role(Role.ADMIN)
+                            .role(UserEntity.Role.ADMIN)
                             .build();
             var johnReg = RegisterRequest.builder()
                         .email("johnlam@gmail.com")

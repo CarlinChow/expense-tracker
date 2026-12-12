@@ -1,10 +1,7 @@
 package com.carlinchow.expenseTracker.user;
 
-import com.carlinchow.expenseTracker.user.enums.Role;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,19 +10,30 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Table(name="users")
+@Table(name="user")
 @Builder
-@AllArgsConstructor
-@EqualsAndHashCode
-public class User implements UserDetails {
-    private @Id @GeneratedValue Long id;
-    private @Column(unique = true) String email;
+public class UserEntity implements UserDetails {
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    @Column(unique = true)
+    private String email;
+
     private String password;
-    private @Enumerated(EnumType.STRING) Role role;
 
-    public User() {}
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
-    public User(String email, String password, Role role) {
+    public enum Role {
+        USER,
+        ADMIN
+    }
+
+    public UserEntity() {}
+
+    public UserEntity(Long id, String email, String password, Role role) {
+        this.id = id;
         this.email = email;
         this.password = password;
         this.role = role;
@@ -41,10 +49,6 @@ public class User implements UserDetails {
 
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     @Override
@@ -92,10 +96,6 @@ public class User implements UserDetails {
 
     @Override
     public String toString() {
-        return "User{" +
-                "id=" + id +
-                ", email='" + email + '\'' +
-                ", password='" + password + '\'' +
-                '}';
+        return "User[id=" + id + ", email=\"" + email + "\", password=\"" + password + "\"]";
     }
 }

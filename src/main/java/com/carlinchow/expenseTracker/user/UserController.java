@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// TODO: Restrict access to only admin role
 @RestController
 @RequestMapping(path = "/api/user")
 public class UserController {
@@ -16,7 +17,7 @@ public class UserController {
     }
 
     @GetMapping
-    public List<User> getUsers(){
+    public List<UserEntity> getUsers(){
         return this.service.getUsers();
     }
 

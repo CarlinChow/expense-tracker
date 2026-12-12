@@ -7,8 +7,7 @@ import com.carlinchow.expenseTracker.transaction.Expense.ExpenseRequestDto;
 import com.carlinchow.expenseTracker.transaction.Income.Income;
 import com.carlinchow.expenseTracker.transaction.Income.IncomeRepository;
 import com.carlinchow.expenseTracker.transaction.Income.IncomeRequestDto;
-import com.carlinchow.expenseTracker.user.User;
-import com.carlinchow.expenseTracker.user.enums.Role;
+import com.carlinchow.expenseTracker.user.UserEntity;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,17 +32,17 @@ public class TransactionService {
         this.expenseRepository = expenseRepository;
     }
 
-    public List<TransactionDto> getAllTransactions(User user) {
-        return this.transactionRepository.findAllByUserOrderByDateDesc(user);
+    public List<TransactionDto> getAllTransactions(UserEntity userEntity) {
+        return this.transactionRepository.findAllByUserOrderByDateDesc(userEntity);
     }
 
-    public List<TransactionDto> getAllTransactionsByMonth(int month, int year, User user) {
-        return this.transactionRepository.findAllByUserAndMonthAndYearOrderByDateAsc(month, year, user);
+    public List<TransactionDto> getAllTransactionsByMonth(int month, int year, UserEntity userEntity) {
+        return this.transactionRepository.findAllByUserAndMonthAndYearOrderByDateAsc(month, year, userEntity);
     }
 
-    public void createIncome(IncomeRequestDto incomeReq, User user) {
+    public void createIncome(IncomeRequestDto incomeReq, UserEntity userEntity) {
         var income = Income.builder()
-                .user(user)
+                .userEntity(userEntity)
                 .date(incomeReq.getDate())
                 .amount(incomeReq.getAmount())
                 .description(incomeReq.getDescription())
@@ -51,9 +50,9 @@ public class TransactionService {
         this.incomeRepository.save(income);
     }
 
-    public void createExpense(ExpenseRequestDto expenseReq, User user) {
+    public void createExpense(ExpenseRequestDto expenseReq, UserEntity userEntity) {
         var expense = Expense.builder()
-                .user(user)
+                .userEntity(userEntity)
                 .date(expenseReq.getDate())
                 .amount(expenseReq.getAmount())
                 .description(expenseReq.getDescription())
@@ -62,25 +61,25 @@ public class TransactionService {
         this.expenseRepository.save(expense);
     }
 
-    public void deleteTransaction(Long id, User user) {
+    public void deleteTransaction(Long id, UserEntity userEntity) {
         Optional<Transaction> optTransaction = this.transactionRepository.findById(id);
         if(optTransaction.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction with id: " + id + " does not exist");
         }
         Transaction transaction = optTransaction.get();
-        if(!transaction.getUser().equals(user) && user.getRole().equals(Role.USER)){ // allows admin to delete any transaction
+        if(!transaction.getUserEntity().equals(userEntity) && userEntity.getRole().equals(UserEntity.Role.USER)){ // allows admin to delete any transaction
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have authorization to delete this transaction");
         }
         this.transactionRepository.deleteById(id);
     }
 
-    public void updateIncome(Long id, LocalDate date, Float amount, String description, User user) {
+    public void updateIncome(Long id, LocalDate date, Float amount, String description, UserEntity userEntity) {
         Optional<Income> optIncome = this.incomeRepository.findById(id);
         if(optIncome.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction with id: " + id + " does not exist");
         }
         Income income = optIncome.get();
-        if(!income.getUser().equals(user)){
+        if(!income.getUserEntity().equals(userEntity)){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have authorization to delete this transaction");
         }
         if(date != null){
@@ -94,13 +93,13 @@ public class TransactionService {
         }
     }
 
-    public void updateExpense(Long id, LocalDate date, Float amount, String description, CategoryEntity category, User user) {
+    public void updateExpense(Long id, LocalDate date, Float amount, String description, CategoryEntity category, UserEntity userEntity) {
         Optional<Expense> optExpense = this.expenseRepository.findById(id);
         if(optExpense.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction with id: " + id + " does not exist");
         }
         Expense expense = optExpense.get();
-        if(!expense.getUser().equals(user)){
+        if(!expense.getUserEntity().equals(userEntity)){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have authorization to delete this transaction");
         }
         if(date != null){
